@@ -630,6 +630,14 @@ lemma edge_subset_frontier [T2Space M]
     rintro _ ⟨_, ⟨z, _, rfl⟩, rfl⟩
     exact ⟨z, z.property, rfl⟩
 
+/-- the endpoints of an edge are its incident vertices -/
+def endpoints (S : Subdivision M) (e : Set M) : Set (Set M) :=
+  {v ∈ S.vertices | Incident v e}
+
+/-- a loop is an edge with exactly one endpoint vertex -/
+def IsLoop (S : Subdivision M) (e : Set M) : Prop :=
+  ∃ v, S.endpoints e = {v}
+
 end Subdivision
 
 end GuibasStolfi
