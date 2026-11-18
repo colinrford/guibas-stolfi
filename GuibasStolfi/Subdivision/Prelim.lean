@@ -306,6 +306,19 @@ lemma not_disk_subset_finite_union [T2Space M]
     intro x y h
     exact hΦi (Subtype.mk.inj (f.injective (Subtype.ext h)))
 
+/-- a line is not compact -/
+lemma IsLine.not_isCompact {A : Set M}
+    (hl : IsLine A) : ¬ IsCompact A := by
+  obtain ⟨h⟩ := hl
+  intro hc
+  have : CompactSpace A := isCompact_iff_compactSpace.mp hc
+  have hI := 
+    (isCompact_iff_compactSpace.mpr h.compactSpace).isClosed.closure_eq
+  rw [closure_Ioo zero_ne_one] at hI
+  exact
+    (hI ▸ Set.left_mem_Icc.mpr zero_le_one :
+      (0 : ℝ) ∈ Set.Ioo 0 1).1.false
+
 end Shapes
 
 /-! ## Two-dim manifolds -/
