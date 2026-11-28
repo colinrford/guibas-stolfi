@@ -61,9 +61,8 @@ jobs:
           sudo swapon /swap-docgen
           free -h
 
-      # Lake reserves ~10 GiB of virtual memory. When it forks to run `git`
-      # for doc-gen4's srcUri facets, the kernel's commit accounting can
-      # refuse the fork (ENOMEM, "error code: 12") despite plenty of free RAM.
+      # Lake reserves ~10 GiB of virtual memory; without this, forking `git`
+      # for doc-gen4's srcUri facets fails with ENOMEM despite free RAM.
       - name: Relax memory overcommit policy
         run: |
           echo "overcommit_memory before: $(cat /proc/sys/vm/overcommit_memory)"
@@ -71,21 +70,7 @@ jobs:
 
       - name: Build Lean API documentation
         working-directory: docbuild
-        env:
-          LEAN_NUM_THREADS: "1"
-        run: |
-          (
-            while true; do
-              date
-              free -h
-              grep -E 'CommitLimit|Committed_AS' /proc/meminfo
-              ps -eo pid,ppid,rss,vsz,comm --sort=-rss | head -12
-              sleep 30
-            done
-          ) &
-          monitor_pid=$!
-          trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
-          lake build GuibasStolfi:docs
+        run: lake build GuibasStolfi:docs
 
       - name: Assemble website
         run: |
