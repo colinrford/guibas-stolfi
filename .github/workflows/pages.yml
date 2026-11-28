@@ -65,7 +65,19 @@ jobs:
         working-directory: docbuild
         env:
           LEAN_NUM_THREADS: "1"
-        run: lake build GuibasStolfi:docs
+        run: |
+          (
+            while true; do
+              date
+              free -h
+              grep -E 'CommitLimit|Committed_AS' /proc/meminfo
+              ps -eo pid,ppid,rss,vsz,comm --sort=-rss | head -12
+              sleep 30
+            done
+          ) &
+          monitor_pid=$!
+          trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
+          lake build GuibasStolfi:docs
 
       - name: Assemble website
         run: |
