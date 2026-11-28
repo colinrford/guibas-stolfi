@@ -98,8 +98,7 @@ result below needs that hypothesis, it is stated explicitly.
     \end{proof}
 
     \begin{definition}[Partition]\label{def:partition}
-      %\lean{Setoid.IsPartition}
-
+      \lean{Setoid.IsPartition}
       \mathlibok
       A collection $C$ of subsets of $M$ is a \emph{partition} of $M$ if no
       member of $C$ is empty and every point of $M$ lies in exactly one member
@@ -260,13 +259,13 @@ result below needs that hypothesis, it is stated explicitly.
 
     \begin{lemma}\label{lem:no-finite-cover}
       \uses{def:point-line-disk, def:manifold}
-      %\lean{GuibasStolfi.not_disk_subset_finite_union}
-
+      \lean{GuibasStolfi.not_disk_subset_finite_union}
+      \leanok
       In a Hausdorff topological space, a disk is not contained in a finite
       union of points and lines.
     \end{lemma}
     \begin{proof}
-
+      \leanok
       Write each line as a countable union of compact interval images.
       Compact subsets are closed in the Hausdorff ambient space. Pull this
       countable cover back along a homeomorphism from the plane onto the
@@ -281,13 +280,13 @@ result below needs that hypothesis, it is stated explicitly.
 
       \begin{lemma}\label{lem:closures-cover}
         \uses{def:subdivision, def:separable}
-        %\lean{GuibasStolfi.Subdivision.iUnion_closure_faces}
-
+        \lean{GuibasStolfi.Subdivision.iUnion_closure_faces}
+        \leanok
         Assume $M$ is Hausdorff. The closures of the faces cover $M$:
         $\bigcup_{F\in\FS}\overline F=M$.
       \end{lemma}
       \begin{proof}
-
+        \leanok
         \uses{lem:no-finite-cover, lem:face-boundary, def:manifold, lem:incident-of-closure}
         $M \setminus \bigcup_F \overline{F}$ is open (finitely many faces) and
         covered by edges and vertices; if nonempty it contains a disk,
@@ -296,13 +295,13 @@ result below needs that hypothesis, it is stated explicitly.
 
       \begin{lemma}\label{lem:edge-in-boundary}
         \uses{def:subdivision}
-        %\lean{GuibasStolfi.Subdivision.edge_subset_frontier}
-
+        \lean{GuibasStolfi.Subdivision.edge_subset_frontier}
+        \leanok
         Assume $M$ is Hausdorff. Every edge is entirely contained in the
         boundary of some face.
       \end{lemma}
       \begin{proof}
-
+        \leanok
         \uses{lem:closures-cover, lem:face-boundary}
         Choose $x\in e$ and a face $F$ with $x\in\overline F$. The partition
         forces $x\notin F$. Lift $x$ to the boundary circle under $\phi_F$.
@@ -313,22 +312,22 @@ result below needs that hypothesis, it is stated explicitly.
 
       \begin{definition}[Endpoints, loop]\label{def:endpoints}
         \uses{def:subdivision, def:separable}
-        %\lean{GuibasStolfi.Subdivision.endpoints,
-        %      GuibasStolfi.Subdivision.IsLoop}
-
+        \lean{GuibasStolfi.Subdivision.endpoints,
+              GuibasStolfi.Subdivision.IsLoop}
+        \leanok
         The \emph{endpoints} of an edge $e$ are the vertices of $S$ incident to
         $e$. If $e$ has only one endpoint, $e$ is a \emph{loop}.
       \end{definition}
 
       \begin{lemma}[Closure of an edge]\label{lem:closure-edge}
         \uses{lem:edge-in-boundary, lem:simple-path-alternate, def:subdivision}
-        %\lean{GuibasStolfi.Subdivision.closure_edge}
-
+        \lean{GuibasStolfi.Subdivision.closure_edge}
+        \leanok
         Assume $M$ is Hausdorff. For every edge $e$ there are vertices
         $\{p\},\{q\}$ such that $\overline e=e\cup\{p,q\}$.
       \end{lemma}
       \begin{proof}
-
+        \leanok
         Write $e=\phi_F(P_i)$ for a boundary arc. Its closure in the circle
         is the arc together with its two neighboring singleton pieces.
         Continuity on this compact closure and Hausdorffness imply
@@ -338,13 +337,13 @@ result below needs that hypothesis, it is stated explicitly.
 
       \begin{lemma}\label{lem:endpoints-card}
         \uses{def:endpoints}
-        %\lean{GuibasStolfi.Subdivision.endpoints_card}
-
+        \lean{GuibasStolfi.Subdivision.endpoints_card}
+        \leanok
         Assume $M$ is Hausdorff. Every edge is incident to two (not
         necessarily distinct) vertices of $S$.
       \end{lemma}
       \begin{proof}
-
+        \leanok
         \uses{lem:closure-edge, lem:compact, lem:arc-image}
         By \cref{lem:edge-in-boundary} $e = \phi_F(\alpha)$ for an arc $\alpha$
         between points $a, b$, and $\phi_F(a)$, $\phi_F(b)$ are endpoints
@@ -356,12 +355,12 @@ result below needs that hypothesis, it is stated explicitly.
 
       \begin{lemma}\label{lem:loop-circle}
         \uses{def:subdivision, def:endpoints}
-        %\lean{GuibasStolfi.Subdivision.closure_loop_homeomorph_circle}
-
+        \lean{GuibasStolfi.Subdivision.closure_loop_homeomorph_circle}
+        \leanok
         Assume $M$ is Hausdorff. The closure of a loop is homeomorphic to $S^1$.
       \end{lemma}
       \begin{proof}
-
+        \leanok
         \uses{lem:endpoints-card, lem:closure-edge, lem:compact}
         The two vertices added under closure must be the same unique
         endpoint, so $\overline e=e\cup\{p\}$ with $p\notin e$.
@@ -373,12 +372,12 @@ result below needs that hypothesis, it is stated explicitly.
 
       \begin{lemma}\label{lem:compact}
         \uses{def:subdivision}
-        %\lean{GuibasStolfi.Subdivision.compactSpace}
-
+        \lean{GuibasStolfi.Subdivision.compactSpace}
+        \leanok
         Assume $M$ is Hausdorff. Then $M$ is compact.
       \end{lemma}
       \begin{proof}
-
+        \leanok
         \uses{lem:closures-cover}
         By \cref{lem:closures-cover}, the face closures cover $M$, and $\overline{F} =
         \phi_F(\overline{B_2})$ is compact. Thus $M$ is a finite union of
@@ -407,23 +406,6 @@ result below needs that hypothesis, it is stated explicitly.
       write $S \sim S'$.
     \end{definition}
 
-    \begin{lemma}\label{lem:shapes-distinct}
-      \uses{def:point-line-disk}
-      %\lean{GuibasStolfi.not_homeomorphic_point_line,
-      %      GuibasStolfi.not_homeomorphic_point_disk,
-      %      GuibasStolfi.not_homeomorphic_line_disk}
-
-      No point is homeomorphic to a line or a disk, and no line is homeomorphic
-      to a disk.
-    \end{lemma}
-    \begin{proof}
-
-      A point has one element; lines and disks are infinite. Removing any point
-      disconnects a line, but no disk: $B_2 \cong \mathbb{R}^2$, and
-      $\mathbb{R}^2 \setminus \{x\}$ is connected (Mathlib:
-      \texttt{isConnected\_compl\_singleton\_of\_one\_lt\_rank}).
-    \end{proof}
-
     \begin{lemma}\label{lem:iso-preserves-type}
       \uses{def:isomorphism-equivalent}
       %\lean{GuibasStolfi.Subdivision.Iso.mapsTo_vertices,
@@ -436,12 +418,12 @@ result below needs that hypothesis, it is stated explicitly.
     \end{lemma}
     \begin{proof}
 
-      \uses{lem:shapes-distinct}
+      \uses{lem:shapes-not-homeomorphic}
       The image of an element is an element of $S'$ homeomorphic to it; apply
-      \cref{lem:shapes-distinct}. The inverse homeomorphism also maps elements
-      to elements: pull back one point of a target element and use partition
-      uniqueness to identify its whole preimage cell. Applying the same
-      shape argument to the inverse gives the bijections of cell families.
+      \cref{lem:shapes-not-homeomorphic}. The inverse homeomorphism also maps
+      elements to elements: pull back one point of a target element and use
+      partition uniqueness to identify its whole preimage cell. Applying the
+      same shape argument to the inverse gives the bijections of cell families.
     \end{proof}
 
     \begin{lemma}\label{lem:iso-preserves-incidence}
