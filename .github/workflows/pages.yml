@@ -55,6 +55,8 @@ jobs:
 
       - name: Build Lean API documentation
         working-directory: docbuild
+        env:
+          LEAN_NUM_THREADS: "2"
         run: lake build GuibasStolfi:docs
 
       - name: Assemble website
