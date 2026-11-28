@@ -53,6 +53,21 @@ jobs:
       - name: Build blueprint HTML
         run: leanblueprint web
 
+      - name: Add swap for documentation build
+        run: |
+          sudo dd if=/dev/zero of=/swap-docgen bs=1M count=8192 status=none
+          sudo chmod 600 /swap-docgen
+          sudo mkswap /swap-docgen
+          sudo swapon /swap-docgen
+          free -h
+
+      # Lake reserves ~10 GiB of virtual memory; without this, forking `git`
+      # for doc-gen4's srcUri facets fails with ENOMEM despite free RAM.
+      - name: Relax memory overcommit policy
+        run: |
+          echo "overcommit_memory before: $(cat /proc/sys/vm/overcommit_memory)"
+          sudo sysctl -w vm.overcommit_memory=1
+
       - name: Build Lean API documentation
         working-directory: docbuild
         run: lake build GuibasStolfi:docs
