@@ -6,6 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Data.List.Cycle
+public import Mathlib.Topology.Compactification.OnePoint.Basic
 
 @[expose] public section
 
@@ -18,6 +19,25 @@ section BoundaryPaths
 
 /-- the circle S¹ -/
 abbrev UnitCircle := Metric.sphere (0 : Plane) 1
+
+/-- The one-point compactification of (0, 1) is a circle. -/
+noncomputable def onePointIooHomeomorph :
+    OnePoint (Set.Ioo (0 : ℝ) 1) ≃ₜ UnitCircle :=
+  have : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
+  let φ := AddCircle.openPartialHomeomorphCoe (1 : ℝ) 0
+  let g : Set.Ioo (0 : ℝ) 1 ≃ₜ φ.target :=
+    (Homeomorph.setCongr (by simp [φ])).trans
+      φ.toHomeomorphSourceTarget
+  (OnePoint.equivOfIsEmbeddingOfRangeEq
+    ((0 : ℝ) : AddCircle (1 : ℝ))
+    (Subtype.val ∘ g)
+    (IsEmbedding.subtypeVal.comp g.isEmbedding)
+    (by
+      rw [Set.range_comp, g.surjective.range_eq,
+        Set.image_univ, Subtype.range_coe]
+      rfl)).trans
+    ((AddCircle.homeomorphCircle one_ne_zero).trans
+      (Homeomorph.refl UnitCircle : UnitCircle ≃ₜ Circle).symm)
 
 /-- data for finite decomposition of S¹ -/
 structure SimplePath where
@@ -637,6 +657,184 @@ def endpoints (S : Subdivision M) (e : Set M) : Set (Set M) :=
 /-- a loop is an edge with exactly one endpoint vertex -/
 def IsLoop (S : Subdivision M) (e : Set M) : Prop :=
   ∃ v, S.endpoints e = {v}
+
+/-- An edge's closure adds two vertex points, possibly equal. -/
+lemma closure_edge [T2Space M] {e : Set M} (he : e ∈ S.edges) :
+    ∃ p q, {p} ∈ S.vertices ∧ {q} ∈ S.vertices ∧
+      closure e = e ∪ {p, q} := by
+  obtain ⟨F, hF, heF⟩ := S.edge_subset_frontier he
+  obtain ⟨x, hx⟩ :=
+    Set.nonempty_iff_ne_empty.mpr fun h0 =>
+      S.isPartition.1 (h0 ▸ Or.inl (Or.inr he))
+  obtain ⟨hc, _, _, hii, hiii⟩ := S.charMap_spec hF
+  rw [← S.charMap_image_sphere hF] at heF
+  obtain ⟨y, hy, rfl⟩ := heF hx
+  let π := S.path hF
+  obtain ⟨j, hyj⟩ := π.exists_mem_elem ⟨y, hy⟩
+  have hyφ : ∀ k, (⟨y, hy⟩ : UnitCircle) ∈ π.elem k →
+      S.charMap hF y ∈
+        S.charMap hF '' (Subtype.val '' π.elem k) :=
+    fun k hk => ⟨y, ⟨⟨y, hy⟩, hk, rfl⟩, rfl⟩
+  rcases π.isPoint_or_arc j with hp | ⟨hjo, hjl⟩
+  · exfalso
+    have hv := hiii j hp
+    have hve := S.eq_of_mem
+      (Or.inl (Or.inl hv)) (Or.inl (Or.inr he))
+      (hyφ j hyj) hx
+    have hpoint : IsPoint e :=
+      hve ▸ S.isPoint_of_mem _ hv
+    exact
+      (shapes_not_homeomorphic.1 e e hpoint
+        (S.isLine_of_mem e he)).false (Homeomorph.refl e)
+  · obtain ⟨e', he', hφ⟩ := hii j hjl
+    obtain rfl : e' = e := S.eq_of_mem
+      (Or.inl (Or.inr he')) (Or.inl (Or.inr he))
+      (hφ.image_eq ▸ hyφ j hyj) hx
+    have hm : π.m ≠ 0 := by
+      intro hm
+      apply hjl.not_isCompact
+      convert (isCompact_univ : IsCompact (Set.univ : Set UnitCircle))
+      apply Set.eq_univ_of_forall
+      intro z
+      obtain ⟨k, hk⟩ := π.exists_mem_elem z
+      obtain rfl : k = j := Fin.ext (by
+        have := k.isLt
+        have := j.isLt
+        omega)
+      exact hk
+    have hprev : j - 1 ≠ j := by
+      simpa [sub_eq_self] using hm
+    have hnext : j + 1 ≠ j := by
+      simpa using hm
+    obtain ⟨a, ha, _⟩ :=
+      π.exists_eq_singleton_mem_closure hjo hprev
+        (by simpa using (π.adjacent (j - 1)).isPreconnected)
+    obtain ⟨b, hb, _⟩ :=
+      π.exists_eq_singleton_mem_closure hjo hnext
+        (by simpa [Set.union_comm] using
+          (π.adjacent j).isPreconnected)
+    have hv : ∀ k c, π.elem k = {c} →
+        {S.charMap hF c} ∈ S.vertices := by
+      intro k c hk
+      have hvertex := hiii k ⟨c, hk⟩
+      rwa [hk, Set.image_singleton, Set.image_singleton] at hvertex
+    refine ⟨S.charMap hF a, S.charMap hF b,
+      hv _ _ ha, hv _ _ hb, ?_⟩
+    let T := Subtype.val '' π.elem j
+    have hsub : closure T ⊆ Metric.closedBall (0 : Plane) 1 :=
+      closure_minimal
+        (by
+          rintro _ ⟨z, _, rfl⟩
+          exact Metric.sphere_subset_closedBall z.property)
+        Metric.isClosed_closedBall
+    have hcl :
+        closure (S.charMap hF '' T) =
+          S.charMap hF '' closure T := by
+      apply Set.Subset.antisymm
+      · apply closure_minimal (Set.image_mono subset_closure)
+        exact
+          (((isCompact_closedBall 0 1).of_isClosed_subset
+            isClosed_closure hsub).image_of_continuousOn
+              (hc.mono hsub)).isClosed
+      · exact (hc.mono hsub).image_closure
+    rw [← hφ.image_eq, hcl,
+      isClosed_sphere.isClosedEmbedding_subtypeVal.closure_image_eq,
+      π.alternate j ⟨hjo, hjl⟩, ha, hb]
+    ext z
+    simp only [Set.image_union, Set.image_singleton, Set.mem_union,
+      Set.mem_insert_iff, Set.mem_singleton_iff]
+    tauto
+
+/-- A Hausdorff subdivided manifold is compact. -/
+lemma compactSpace (S : Subdivision M) [T2Space M] :
+    CompactSpace M := by
+  refine ⟨?_⟩
+  rw [← iUnion_closure_faces (S := S)]
+  refine S.finite_faces.isCompact_biUnion fun F hF => ?_
+  rw [← (S.charMap_spec hF).2.1]
+  exact (isCompact_closedBall 0 1).image_of_continuousOn
+    (S.charMap_spec hF).1
+
+/-- Every edge has two endpoint vertices, possibly equal. -/
+lemma endpoints_card [T2Space M]
+    {e : Set M} (he : e ∈ S.edges) :
+    ∃ u v, S.endpoints e = {u, v} := by
+  obtain ⟨p, q, hp, hq, hcl⟩ := S.closure_edge he
+  have : CompactSpace M := S.compactSpace
+  refine ⟨{p}, {q}, Set.ext fun v => ⟨?_, ?_⟩⟩
+  · rintro ⟨hv, hinc⟩
+    obtain ⟨r, rfl⟩ := S.isPoint_of_mem v hv
+    have hr : r ∈ closure e := by
+      by_contra hr
+      apply hinc
+      apply Filter.disjoint_iff.mp
+      rw [nhdsSet_singleton]
+      exact (disjoint_nhdsSet_nhds.mpr hr).symm
+    have hre : r ∉ e := by
+      intro h
+      have heq : ({r} : Set M) = e :=
+        S.eq_of_mem (Or.inl (Or.inl hv))
+          (Or.inl (Or.inr he)) rfl h
+      have hpoint : IsPoint e :=
+        heq ▸ S.isPoint_of_mem _ hv
+      exact
+        (shapes_not_homeomorphic.1 e e hpoint
+          (S.isLine_of_mem e he)).false (Homeomorph.refl e)
+    rcases (hcl ▸ hr : r ∈ e ∪ {p, q}) with h | rfl | rfl
+    · exact (hre h).elim
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · rintro (rfl | rfl)
+    · exact ⟨hp, incident_of_mem_closure
+        ⟨p, rfl, hcl ▸ Or.inr (Or.inl rfl)⟩⟩
+    · exact ⟨hq, incident_of_mem_closure
+        ⟨q, rfl, hcl ▸ Or.inr (Or.inr rfl)⟩⟩
+
+/-- The closure of a loop is homeomorphic to the circle. -/
+lemma closure_loop_homeomorph_circle [T2Space M]
+    {e : Set M} (he : e ∈ S.edges) (hl : S.IsLoop e) :
+    Nonempty (closure e ≃ₜ UnitCircle) := by
+  obtain ⟨p, q, hp, hq, hcl⟩ := S.closure_edge he
+  obtain ⟨v, hv⟩ := hl
+  have hend : ∀ r, {r} ∈ S.vertices →
+      r ∈ closure e → ({r} : Set M) = v := by
+    intro r hr hrc
+    exact Set.mem_singleton_iff.mp
+      (hv ▸ ⟨hr, incident_of_mem_closure ⟨r, rfl, hrc⟩⟩)
+  obtain rfl : q = p := Set.singleton_eq_singleton_iff.mp
+    ((hend q hq (hcl ▸ Or.inr (Or.inr rfl))).trans
+      (hend p hp (hcl ▸ Or.inr (Or.inl rfl))).symm)
+  rw [Set.pair_eq_singleton] at hcl
+  have hqe : q ∉ e := by
+    intro h
+    have heq : ({q} : Set M) = e :=
+      S.eq_of_mem (Or.inl (Or.inl hp))
+        (Or.inl (Or.inr he)) rfl h
+    have hpoint : IsPoint e :=
+      heq ▸ S.isPoint_of_mem _ hp
+    exact
+      (shapes_not_homeomorphic.1 e e hpoint
+        (S.isLine_of_mem e he)).false (Homeomorph.refl e)
+  have : CompactSpace M := S.compactSpace
+  have : CompactSpace (closure e) :=
+    isCompact_iff_compactSpace.mp isClosed_closure.isCompact
+  have hrange :
+      Set.range (Set.inclusion (subset_closure : e ⊆ closure e)) =
+        {⟨q, hcl ▸ Or.inr rfl⟩}ᶜ := by
+    rw [Set.range_inclusion]
+    ext ⟨z, hz⟩
+    simp only [mem_ofPred_eq, Set.mem_compl_iff,
+      Set.mem_singleton_iff, Subtype.mk.injEq]
+    constructor
+    · intro hze hzq
+      exact hqe (hzq ▸ hze)
+    · intro hzq
+      rw [hcl] at hz
+      exact hz.resolve_right hzq
+  obtain ⟨g⟩ := S.isLine_of_mem e he
+  exact ⟨(OnePoint.equivOfIsEmbeddingOfRangeEq _ _
+    (IsEmbedding.inclusion subset_closure) hrange).symm.trans
+      (g.onePointCongr.trans onePointIooHomeomorph)⟩
 
 end Subdivision
 
